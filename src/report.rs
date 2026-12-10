@@ -1,5 +1,5 @@
 use crate::client::IssueData;
-use crate::i18n::{get_translation, Language};
+use crate::i18n::{Language, TranslationKey};
 use chrono::{DateTime, Utc};
 use serde::Serialize;
 
@@ -21,7 +21,7 @@ impl MarkdownReportGenerator {
 
     pub fn format_analysis_date(&self, date_str: Option<&str>) -> String {
         match date_str {
-            None => get_translation("no_analysis_available", &self.language),
+            None => TranslationKey::NoAnalysis.translate(&self.language),
             Some(date) => {
                 match DateTime::parse_from_rfc3339(date) {
                     Ok(dt) => dt.format("%Y-%m-%d %H:%M:%S UTC").to_string(),
@@ -33,13 +33,13 @@ impl MarkdownReportGenerator {
 
     pub fn generate_issues_table(&self, issues: &[IssueData]) -> String {
         if issues.is_empty() {
-            return get_translation("no_open_issues", &self.language);
+            return TranslationKey::NoOpenIssues.translate(&self.language);
         }
 
-        let severity_col = get_translation("severity", &self.language);
-        let message_col = get_translation("message", &self.language);
-        let component_col = get_translation("component", &self.language);
-        let line_col = get_translation("line", &self.language);
+        let severity_col = TranslationKey::Severity.translate(&self.language);
+        let message_col = TranslationKey::Message.translate(&self.language);
+        let component_col = TranslationKey::Component.translate(&self.language);
+        let line_col = TranslationKey::Line.translate(&self.language);
 
         let mut table = format!("| {} | {} | {} | {} |\n", severity_col, message_col, component_col, line_col);
         table.push_str("|----------|---------|-----------|------|\n");
@@ -55,11 +55,11 @@ impl MarkdownReportGenerator {
     }
 
     pub fn generate_report(&self, projects_data: &[ProjectData]) -> String {
-        let report_title = get_translation("report_title", &self.language);
-        let generated_label = get_translation("generated", &self.language);
-        let project_label = get_translation("project", &self.language);
-        let last_analysis_label = get_translation("last_analysis", &self.language);
-        let latest_issues_label = get_translation("latest_issues", &self.language);
+        let report_title = TranslationKey::ReportTitle.translate(&self.language);
+        let generated_label = TranslationKey::Generated.translate(&self.language);
+        let project_label = TranslationKey::Project.translate(&self.language);
+        let last_analysis_label = TranslationKey::LastAnalysis.translate(&self.language);
+        let latest_issues_label = TranslationKey::LatestIssues.translate(&self.language);
 
         let mut report = format!("# {}\n\n", report_title);
         let now: DateTime<Utc> = Utc::now();

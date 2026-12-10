@@ -12,21 +12,24 @@ pub struct Translations {
 pub static TRANSLATIONS: Lazy<Translations> = Lazy::new(|| {
     let yaml_content = include_str!("../translations.yaml");
     serde_yaml::from_str(yaml_content).unwrap_or_else(|_| {
-        let mut en = HashMap::new();
-        en.insert("report_title".to_string(), "SonarQube Analysis Report".to_string());
-        en.insert("generated".to_string(), "Generated".to_string());
-        en.insert("project".to_string(), "Project".to_string());
-        en.insert("last_analysis".to_string(), "Last Analysis".to_string());
-        en.insert("latest_issues".to_string(), "Latest Issues".to_string());
-        en.insert("no_analysis_available".to_string(), "No analysis available".to_string());
-        en.insert("no_open_issues".to_string(), "No open issues found.".to_string());
-        en.insert("severity".to_string(), "Severity".to_string());
-        en.insert("message".to_string(), "Message".to_string());
-        en.insert("component".to_string(), "Component".to_string());
-        en.insert("line".to_string(), "Line".to_string());
-
+        let en = [
+            (TranslationKey::ReportTitle, "SonarQube Analysis Report"),
+            (TranslationKey::Generated, "Generated"),
+            (TranslationKey::Project, "Project"),
+            (TranslationKey::LastAnalysis, "Last Analysis"),
+            (TranslationKey::LatestIssues, "Latest Issues"),
+            (TranslationKey::NoAnalysis, "No analysis available"),
+            (TranslationKey::NoOpenIssues, "No open issues found."),
+            (TranslationKey::Severity, "Severity"),
+            (TranslationKey::Message, "Message"),
+            (TranslationKey::Component, "Component"),
+            (TranslationKey::Line, "Line"),
+        ]
+        .into_iter()
+        .map(|(key, text)| (key.as_str().to_owned(), text.to_owned()))
+        .collect();
         let ru = HashMap::new();
-        
+
         Translations { en, ru }
     })
 });
@@ -43,6 +46,42 @@ impl Language {
             "ru" => Language::Ru,
             _ => Language::En,
         }
+    }
+}
+
+pub(crate) enum TranslationKey {
+    ReportTitle,
+    Generated,
+    Project,
+    LastAnalysis,
+    LatestIssues,
+    NoAnalysis,
+    NoOpenIssues,
+    Severity,
+    Message,
+    Component,
+    Line,
+}
+
+impl TranslationKey {
+    fn as_str(&self) -> &'static str {
+        match self {
+            Self::ReportTitle => "report_title",
+            Self::Generated => "generated",
+            Self::Project => "project",
+            Self::LastAnalysis => "last_analysis",
+            Self::LatestIssues => "latest_issues",
+            Self::NoAnalysis => "no_analysis_available",
+            Self::NoOpenIssues => "no_open_issues",
+            Self::Severity => "severity",
+            Self::Message => "message",
+            Self::Component => "component",
+            Self::Line => "line",
+        }
+    }
+
+    pub(crate) fn translate(self, language: &Language) -> String {
+        get_translation(self.as_str(), language)
     }
 }
 
