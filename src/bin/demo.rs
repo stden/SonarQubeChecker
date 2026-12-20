@@ -11,10 +11,7 @@ fn main() {
             ("project_key", "example-project-2"),
             ("last_analysis", "2024-01-14T15:45:00Z"),
         ]),
-        HashMap::from([
-            ("project_key", "example-project-3"),
-            ("last_analysis", ""),
-        ]),
+        HashMap::from([("project_key", "example-project-3"), ("last_analysis", "")]),
     ];
 
     let issues_data = vec![
@@ -33,30 +30,38 @@ fn main() {
             ]),
             HashMap::from([
                 ("severity", "MINOR"),
-                ("message", "Replace this if-then-else | with a single return"),
+                (
+                    "message",
+                    "Replace this if-then-else | with a single return",
+                ),
                 ("component", "src/main/java/com/example/Utils.java"),
                 ("line", "128"),
             ]),
         ],
-        vec![
-            HashMap::from([
-                ("severity", "BLOCKER"),
-                ("message", "SQL injection vulnerability detected"),
-                ("component", "src/main/java/com/example/DatabaseManager.java"),
-                ("line", "87"),
-            ]),
-        ],
+        vec![HashMap::from([
+            ("severity", "BLOCKER"),
+            ("message", "SQL injection vulnerability detected"),
+            (
+                "component",
+                "src/main/java/com/example/DatabaseManager.java",
+            ),
+            ("line", "87"),
+        ])],
         vec![],
     ];
 
     println!("=== English Report ===\n");
     generate_demo_report("en", &projects, &issues_data);
-    
+
     println!("\n\n=== Russian Report ===\n");
     generate_demo_report("ru", &projects, &issues_data);
 }
 
-fn generate_demo_report(lang: &str, projects: &[HashMap<&str, &str>], issues_data: &[Vec<HashMap<&str, &str>>]) {
+fn generate_demo_report(
+    lang: &str,
+    projects: &[HashMap<&str, &str>],
+    issues_data: &[Vec<HashMap<&str, &str>>],
+) {
     let translations = match lang {
         "ru" => HashMap::from([
             ("report_title", "📊 Отчёт анализа SonarQube"),
@@ -87,42 +92,50 @@ fn generate_demo_report(lang: &str, projects: &[HashMap<&str, &str>], issues_dat
     };
 
     println!("# {}\n", translations["report_title"]);
-    println!("{}: {}\n", translations["generated"], Utc::now().format("%Y-%m-%d %H:%M:%S"));
+    println!(
+        "{}: {}\n",
+        translations["generated"],
+        Utc::now().format("%Y-%m-%d %H:%M:%S")
+    );
     println!("---\n");
 
     for (i, project) in projects.iter().enumerate() {
-        println!("## {}: {}\n", translations["project"], project["project_key"]);
+        println!(
+            "## {}: {}\n",
+            translations["project"], project["project_key"]
+        );
 
         let last_analysis = if project["last_analysis"].is_empty() {
             translations["no_analysis_available"]
         } else {
             project["last_analysis"]
         };
-        
+
         println!("**{}:** {}\n", translations["last_analysis"], last_analysis);
         println!("**{}:**\n", translations["latest_issues"]);
 
         if issues_data[i].is_empty() {
             println!("{}\n", translations["no_open_issues"]);
         } else {
-            println!("| {} | {} | {} | {} |", 
-                translations["severity"], 
-                translations["message"], 
-                translations["component"], 
-                translations["line"]);
+            println!(
+                "| {} | {} | {} | {} |",
+                translations["severity"],
+                translations["message"],
+                translations["component"],
+                translations["line"]
+            );
             println!("|----------|---------|-----------|------|");
-            
+
             for issue in &issues_data[i] {
                 let message = issue["message"].replace('|', "\\|");
-                println!("| {} | {} | {} | {} |", 
-                    issue["severity"], 
-                    message,
-                    issue["component"], 
-                    issue["line"]);
+                println!(
+                    "| {} | {} | {} | {} |",
+                    issue["severity"], message, issue["component"], issue["line"]
+                );
             }
             println!();
         }
-        
+
         println!("---\n");
     }
 }

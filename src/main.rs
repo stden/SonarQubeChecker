@@ -68,21 +68,24 @@ fn main() -> Result<()> {
 
     let args = Args::parse();
 
-    let url = args.url
+    let url = args
+        .url
         .context("Error: --url is required (or set SONARQUBE_URL environment variable)")?;
-    
-    let token = args.token
+
+    let token = args
+        .token
         .context("Error: --token is required (or set SONARQUBE_TOKEN environment variable)")?;
-    
-    let projects = args.projects
-        .context("Error: --projects is required (or set SONARQUBE_PROJECTS environment variable)")?;
+
+    let projects = args.projects.context(
+        "Error: --projects is required (or set SONARQUBE_PROJECTS environment variable)",
+    )?;
 
     let project_keys: Vec<&str> = projects.split(',').map(|s| s.trim()).collect();
 
     let client = SonarQubeClient::new(url, token)?;
 
     let mut projects_data = Vec::new();
-    
+
     for project_key in project_keys {
         eprintln!("Fetching data for project: {}...", project_key);
 

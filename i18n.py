@@ -10,10 +10,10 @@ import os
 import yaml
 
 # Cache for loaded translations
-_TRANSLATIONS_CACHE = None
+_TRANSLATIONS_CACHE: dict[str, dict[str, str]] | None = None
 
 
-def _load_translations() -> dict:
+def _load_translations() -> dict[str, dict[str, str]]:
     """
     Load translations from YAML file.
 
@@ -30,8 +30,11 @@ def _load_translations() -> dict:
     translations_file = os.path.join(script_dir, 'translations.yaml')
 
     try:
-        with open(translations_file, 'r', encoding='utf-8') as f:
-            _TRANSLATIONS_CACHE = yaml.safe_load(f)
+        with open(translations_file, encoding='utf-8') as f:
+            data = yaml.safe_load(f)
+            if not isinstance(data, dict):
+                raise ValueError("translations.yaml must be a mapping")
+            _TRANSLATIONS_CACHE = data
             return _TRANSLATIONS_CACHE
     except FileNotFoundError:
         # Fallback to hardcoded English translations if file not found
@@ -53,7 +56,7 @@ def _load_translations() -> dict:
 
 
 # Load translations on module import
-TRANSLATIONS = _load_translations()
+TRANSLATIONS: dict[str, dict[str, str]] = _load_translations()
 
 
 def get_translation(key: str, language: str = 'en') -> str:
@@ -75,7 +78,7 @@ def get_translation(key: str, language: str = 'en') -> str:
     return TRANSLATIONS.get(language, {}).get(key, TRANSLATIONS['en'].get(key, key))
 
 
-def get_all_translations(language: str = 'en') -> dict:
+def get_all_translations(language: str = 'en') -> dict[str, str]:
     """
     Get all translations for a specific language.
 

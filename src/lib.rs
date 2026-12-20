@@ -1,6 +1,6 @@
 pub mod client;
-pub mod report;
 pub mod i18n;
+pub mod report;
 
 #[cfg(test)]
 mod tests;

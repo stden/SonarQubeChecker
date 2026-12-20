@@ -41,6 +41,7 @@ pub enum Language {
 }
 
 impl Language {
+    #[allow(dead_code, clippy::should_implement_trait)]
     pub fn from_str(s: &str) -> Self {
         match s.to_lowercase().as_str() {
             "ru" => Language::Ru,
@@ -90,9 +91,10 @@ pub fn get_translation(key: &str, language: &Language) -> String {
         Language::En => &TRANSLATIONS.en,
         Language::Ru => &TRANSLATIONS.ru,
     };
-    
-    translations.get(key)
+
+    translations
+        .get(key)
         .or_else(|| TRANSLATIONS.en.get(key))
-        .map(|s| s.clone())
+        .cloned()
         .unwrap_or_else(|| key.to_string())
 }

@@ -14,13 +14,28 @@ mod tests {
 
     #[test]
     fn test_get_translation_english() {
-        assert_eq!(get_translation("report_title", &Language::En), "📊 SonarQube Analysis Report");
+        assert_eq!(
+            get_translation("report_title", &Language::En),
+            "📊 SonarQube Analysis Report"
+        );
         assert_eq!(get_translation("generated", &Language::En), "🕒 Generated");
         assert_eq!(get_translation("project", &Language::En), "📁 Project");
-        assert_eq!(get_translation("last_analysis", &Language::En), "📅 Last Analysis");
-        assert_eq!(get_translation("latest_issues", &Language::En), "🚨 Latest Issues");
-        assert_eq!(get_translation("no_analysis_available", &Language::En), "⚠️ No analysis available");
-        assert_eq!(get_translation("no_open_issues", &Language::En), "✅ No open issues found.");
+        assert_eq!(
+            get_translation("last_analysis", &Language::En),
+            "📅 Last Analysis"
+        );
+        assert_eq!(
+            get_translation("latest_issues", &Language::En),
+            "🚨 Latest Issues"
+        );
+        assert_eq!(
+            get_translation("no_analysis_available", &Language::En),
+            "⚠️ No analysis available"
+        );
+        assert_eq!(
+            get_translation("no_open_issues", &Language::En),
+            "✅ No open issues found."
+        );
         assert_eq!(get_translation("severity", &Language::En), "🔥 Severity");
         assert_eq!(get_translation("message", &Language::En), "💬 Message");
         assert_eq!(get_translation("component", &Language::En), "🧩 Component");
@@ -29,13 +44,28 @@ mod tests {
 
     #[test]
     fn test_get_translation_russian() {
-        assert_eq!(get_translation("report_title", &Language::Ru), "📊 Отчёт анализа SonarQube");
+        assert_eq!(
+            get_translation("report_title", &Language::Ru),
+            "📊 Отчёт анализа SonarQube"
+        );
         assert_eq!(get_translation("generated", &Language::Ru), "🕒 Создано");
         assert_eq!(get_translation("project", &Language::Ru), "📁 Проект");
-        assert_eq!(get_translation("last_analysis", &Language::Ru), "📅 Последний анализ");
-        assert_eq!(get_translation("latest_issues", &Language::Ru), "🚨 Последние проблемы");
-        assert_eq!(get_translation("no_analysis_available", &Language::Ru), "⚠️ Анализ недоступен");
-        assert_eq!(get_translation("no_open_issues", &Language::Ru), "✅ Открытых проблем не найдено.");
+        assert_eq!(
+            get_translation("last_analysis", &Language::Ru),
+            "📅 Последний анализ"
+        );
+        assert_eq!(
+            get_translation("latest_issues", &Language::Ru),
+            "🚨 Последние проблемы"
+        );
+        assert_eq!(
+            get_translation("no_analysis_available", &Language::Ru),
+            "⚠️ Анализ недоступен"
+        );
+        assert_eq!(
+            get_translation("no_open_issues", &Language::Ru),
+            "✅ Открытых проблем не найдено."
+        );
         assert_eq!(get_translation("severity", &Language::Ru), "🔥 Важность");
         assert_eq!(get_translation("message", &Language::Ru), "💬 Сообщение");
         assert_eq!(get_translation("component", &Language::Ru), "🧩 Компонент");
@@ -45,8 +75,14 @@ mod tests {
     #[test]
     fn test_get_translation_missing_key() {
         // When a key doesn't exist, it should return the key itself
-        assert_eq!(get_translation("non_existent_key", &Language::En), "non_existent_key");
-        assert_eq!(get_translation("non_existent_key", &Language::Ru), "non_existent_key");
+        assert_eq!(
+            get_translation("non_existent_key", &Language::En),
+            "non_existent_key"
+        );
+        assert_eq!(
+            get_translation("non_existent_key", &Language::Ru),
+            "non_existent_key"
+        );
     }
 
     #[test]
@@ -54,7 +90,7 @@ mod tests {
         // Verify that translations are loaded correctly
         assert!(!TRANSLATIONS.en.is_empty());
         assert!(!TRANSLATIONS.ru.is_empty());
-        
+
         // Verify essential keys exist
         assert!(TRANSLATIONS.en.contains_key("report_title"));
         assert!(TRANSLATIONS.ru.contains_key("report_title"));
@@ -66,7 +102,7 @@ mod tests {
         for key in TRANSLATIONS.en.keys() {
             assert!(
                 TRANSLATIONS.ru.contains_key(key),
-                "Key '{}' missing in Russian translations", 
+                "Key '{}' missing in Russian translations",
                 key
             );
         }
@@ -75,7 +111,7 @@ mod tests {
         for key in TRANSLATIONS.ru.keys() {
             assert!(
                 TRANSLATIONS.en.contains_key(key),
-                "Key '{}' missing in English translations", 
+                "Key '{}' missing in English translations",
                 key
             );
         }
@@ -91,7 +127,7 @@ mod tests {
     #[test]
     fn test_language_copy() {
         let lang1 = Language::En;
-        let lang2 = lang1;  // Copy
+        let lang2 = lang1; // Copy
         assert_eq!(lang1, lang2);
     }
 }

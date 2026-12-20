@@ -1,25 +1,26 @@
 #[cfg(test)]
 mod tests {
-    use crate::client::{SonarQubeClient, IssueData};
-    use mockito::{Mock, Server};
+    use crate::client::{IssueData, SonarQubeClient};
+    use mockito::Server;
     use serde_json::json;
 
     #[test]
     fn test_sonarqube_client_creation() {
         let client = SonarQubeClient::new(
             "https://sonarqube.example.com".to_string(),
-            "test_token".to_string()
+            "test_token".to_string(),
         );
         assert!(client.is_ok());
     }
 
     #[test]
     fn test_base_url_trimming() {
-        let client = SonarQubeClient::new(
+        let _client = SonarQubeClient::new(
             "https://sonarqube.example.com/".to_string(),
-            "test_token".to_string()
-        ).unwrap();
-        
+            "test_token".to_string(),
+        )
+        .unwrap();
+
         // The base URL should have the trailing slash removed
         // This is tested implicitly through successful API calls
     }
@@ -35,11 +36,14 @@ mod tests {
             ]))
             .with_status(200)
             .with_header("content-type", "application/json")
-            .with_body(json!({
-                "analyses": [{
-                    "date": "2024-01-15T10:30:00+0000"
-                }]
-            }).to_string())
+            .with_body(
+                json!({
+                    "analyses": [{
+                        "date": "2024-01-15T10:30:00+0000"
+                    }]
+                })
+                .to_string(),
+            )
             .create();
 
         let client = SonarQubeClient::new(server.url(), "test_token".to_string()).unwrap();
@@ -56,9 +60,12 @@ mod tests {
             .mock("GET", "/api/project_analyses/search")
             .with_status(200)
             .with_header("content-type", "application/json")
-            .with_body(json!({
-                "analyses": []
-            }).to_string())
+            .with_body(
+                json!({
+                    "analyses": []
+                })
+                .to_string(),
+            )
             .create();
 
         let client = SonarQubeClient::new(server.url(), "test_token".to_string()).unwrap();
@@ -89,7 +96,10 @@ mod tests {
         let mock = server
             .mock("GET", "/api/issues/search")
             .match_query(mockito::Matcher::AllOf(vec![
-                mockito::Matcher::UrlEncoded("componentKeys".to_string(), "test-project".to_string()),
+                mockito::Matcher::UrlEncoded(
+                    "componentKeys".to_string(),
+                    "test-project".to_string(),
+                ),
                 mockito::Matcher::UrlEncoded("statuses".to_string(), "OPEN,CONFIRMED".to_string()),
                 mockito::Matcher::UrlEncoded("ps".to_string(), "10".to_string()),
                 mockito::Matcher::UrlEncoded("s".to_string(), "CREATION_DATE".to_string()),
@@ -97,22 +107,25 @@ mod tests {
             ]))
             .with_status(200)
             .with_header("content-type", "application/json")
-            .with_body(json!({
-                "issues": [
-                    {
-                        "severity": "CRITICAL",
-                        "message": "NullPointerException might occur",
-                        "component": "src/Main.java",
-                        "line": 42
-                    },
-                    {
-                        "severity": "MAJOR",
-                        "message": "Remove unused import",
-                        "component": "src/Utils.java",
-                        "line": 5
-                    }
-                ]
-            }).to_string())
+            .with_body(
+                json!({
+                    "issues": [
+                        {
+                            "severity": "CRITICAL",
+                            "message": "NullPointerException might occur",
+                            "component": "src/Main.java",
+                            "line": 42
+                        },
+                        {
+                            "severity": "MAJOR",
+                            "message": "Remove unused import",
+                            "component": "src/Utils.java",
+                            "line": 5
+                        }
+                    ]
+                })
+                .to_string(),
+            )
             .create();
 
         let client = SonarQubeClient::new(server.url(), "test_token".to_string()).unwrap();
@@ -120,7 +133,7 @@ mod tests {
 
         mock.assert();
         assert_eq!(result.len(), 2);
-        
+
         assert_eq!(result[0].severity, "CRITICAL");
         assert_eq!(result[0].message, "NullPointerException might occur");
         assert_eq!(result[0].component, "src/Main.java");
@@ -139,19 +152,22 @@ mod tests {
             .mock("GET", "/api/issues/search")
             .with_status(200)
             .with_header("content-type", "application/json")
-            .with_body(json!({
-                "issues": [
-                    {
-                        "severity": "CRITICAL"
-                        // Missing other fields
-                    },
-                    {
-                        "message": "Some issue",
-                        "component": "src/Test.java"
-                        // Missing severity and line
-                    }
-                ]
-            }).to_string())
+            .with_body(
+                json!({
+                    "issues": [
+                        {
+                            "severity": "CRITICAL"
+                            // Missing other fields
+                        },
+                        {
+                            "message": "Some issue",
+                            "component": "src/Test.java"
+                            // Missing severity and line
+                        }
+                    ]
+                })
+                .to_string(),
+            )
             .create();
 
         let client = SonarQubeClient::new(server.url(), "test_token".to_string()).unwrap();
@@ -159,7 +175,7 @@ mod tests {
 
         mock.assert();
         assert_eq!(result.len(), 2);
-        
+
         assert_eq!(result[0].severity, "CRITICAL");
         assert_eq!(result[0].message, "N/A");
         assert_eq!(result[0].component, "N/A");
@@ -178,9 +194,12 @@ mod tests {
             .mock("GET", "/api/issues/search")
             .with_status(200)
             .with_header("content-type", "application/json")
-            .with_body(json!({
-                "issues": []
-            }).to_string())
+            .with_body(
+                json!({
+                    "issues": []
+                })
+                .to_string(),
+            )
             .create();
 
         let client = SonarQubeClient::new(server.url(), "test_token".to_string()).unwrap();

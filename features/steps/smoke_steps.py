@@ -1,6 +1,9 @@
 """Smoke test steps for SonarQube analysis tool."""
-import sys, os
+import os
+import sys
+
 from behave import given, then
+
 
 @given("the Python interpreter is available")
 def step_python_available(context):
@@ -8,7 +11,9 @@ def step_python_available(context):
 
 @then("standard library modules should be importable")
 def step_stdlib_importable(context):
-    import json, pathlib, datetime
+    import datetime
+    import json
+    import pathlib
     assert json and pathlib and datetime
 
 @given("the project root is in the Python path")

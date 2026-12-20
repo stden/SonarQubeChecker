@@ -73,9 +73,12 @@ mod tests {
     #[test]
     fn test_generate_issues_table_escapes_pipes() {
         let generator = MarkdownReportGenerator::new(Language::En);
-        let issues = vec![
-            create_test_issue("MAJOR", "Use || instead of |", "Logic.java", "10"),
-        ];
+        let issues = vec![create_test_issue(
+            "MAJOR",
+            "Use || instead of |",
+            "Logic.java",
+            "10",
+        )];
 
         let result = generator.generate_issues_table(&issues);
         assert!(result.contains("Use \\|\\| instead of \\|"));
@@ -84,16 +87,14 @@ mod tests {
     #[test]
     fn test_generate_report_single_project_no_issues() {
         let generator = MarkdownReportGenerator::new(Language::En);
-        let projects = vec![
-            ProjectData {
-                project_key: "test-project".to_string(),
-                last_analysis: Some("2024-01-15T10:30:00+00:00".to_string()),
-                issues: vec![],
-            }
-        ];
+        let projects = vec![ProjectData {
+            project_key: "test-project".to_string(),
+            last_analysis: Some("2024-01-15T10:30:00+00:00".to_string()),
+            issues: vec![],
+        }];
 
         let report = generator.generate_report(&projects);
-        
+
         assert!(report.contains("# 📊 SonarQube Analysis Report"));
         assert!(report.contains("🕒 Generated:"));
         assert!(report.contains("## 📁 Project: test-project"));
@@ -109,9 +110,7 @@ mod tests {
             ProjectData {
                 project_key: "project1".to_string(),
                 last_analysis: Some("2024-01-15T10:30:00+00:00".to_string()),
-                issues: vec![
-                    create_test_issue("CRITICAL", "Issue 1", "File1.java", "10"),
-                ],
+                issues: vec![create_test_issue("CRITICAL", "Issue 1", "File1.java", "10")],
             },
             ProjectData {
                 project_key: "project2".to_string(),
@@ -121,7 +120,7 @@ mod tests {
         ];
 
         let report = generator.generate_report(&projects);
-        
+
         assert!(report.contains("## 📁 Project: project1"));
         assert!(report.contains("## 📁 Project: project2"));
         assert!(report.contains("| CRITICAL | Issue 1 | File1.java | 10 |"));
@@ -131,18 +130,19 @@ mod tests {
     #[test]
     fn test_generate_report_russian() {
         let generator = MarkdownReportGenerator::new(Language::Ru);
-        let projects = vec![
-            ProjectData {
-                project_key: "тестовый-проект".to_string(),
-                last_analysis: Some("2024-01-15T10:30:00+00:00".to_string()),
-                issues: vec![
-                    create_test_issue("BLOCKER", "Критическая ошибка", "Main.java", "100"),
-                ],
-            }
-        ];
+        let projects = vec![ProjectData {
+            project_key: "тестовый-проект".to_string(),
+            last_analysis: Some("2024-01-15T10:30:00+00:00".to_string()),
+            issues: vec![create_test_issue(
+                "BLOCKER",
+                "Критическая ошибка",
+                "Main.java",
+                "100",
+            )],
+        }];
 
         let report = generator.generate_report(&projects);
-        
+
         assert!(report.contains("# 📊 Отчёт анализа SonarQube"));
         assert!(report.contains("🕒 Создано:"));
         assert!(report.contains("## 📁 Проект: тестовый-проект"));
@@ -158,7 +158,7 @@ mod tests {
         let projects: Vec<ProjectData> = vec![];
 
         let report = generator.generate_report(&projects);
-        
+
         assert!(report.contains("# 📊 SonarQube Analysis Report"));
         assert!(report.contains("🕒 Generated:"));
         assert!(report.contains("---"));
@@ -169,23 +169,19 @@ mod tests {
     #[test]
     fn test_report_formatting_consistency() {
         let generator = MarkdownReportGenerator::new(Language::En);
-        let projects = vec![
-            ProjectData {
-                project_key: "test".to_string(),
-                last_analysis: Some("2024-01-15T10:30:00+00:00".to_string()),
-                issues: vec![
-                    create_test_issue("MAJOR", "Test", "Test.java", "1"),
-                ],
-            }
-        ];
+        let projects = vec![ProjectData {
+            project_key: "test".to_string(),
+            last_analysis: Some("2024-01-15T10:30:00+00:00".to_string()),
+            issues: vec![create_test_issue("MAJOR", "Test", "Test.java", "1")],
+        }];
 
         let report = generator.generate_report(&projects);
-        
+
         // Check markdown formatting
-        assert!(report.contains("# "));  // Header
-        assert!(report.contains("## "));  // Subheader
-        assert!(report.contains("**"));  // Bold text
-        assert!(report.contains("---"));  // Horizontal rule
-        assert!(report.contains("|"));  // Table
+        assert!(report.contains("# ")); // Header
+        assert!(report.contains("## ")); // Subheader
+        assert!(report.contains("**")); // Bold text
+        assert!(report.contains("---")); // Horizontal rule
+        assert!(report.contains("|")); // Table
     }
 }

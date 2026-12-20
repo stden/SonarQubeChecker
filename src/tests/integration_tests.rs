@@ -1,14 +1,14 @@
 #[cfg(test)]
 mod tests {
-    use std::process::Command;
     use std::env;
-    use tempfile::NamedTempFile;
     use std::fs;
+    use std::process::Command;
+    use tempfile::NamedTempFile;
 
     #[test]
     fn test_cli_help() {
         let output = Command::new("cargo")
-            .args(&["run", "--", "--help"])
+            .args(["run", "--", "--help"])
             .output()
             .expect("Failed to execute command");
 
@@ -23,7 +23,7 @@ mod tests {
     #[test]
     fn test_cli_missing_required_args() {
         let output = Command::new("cargo")
-            .args(&["run", "--"])
+            .args(["run", "--"])
             .env_remove("SONARQUBE_URL")
             .env_remove("SONARQUBE_TOKEN")
             .env_remove("SONARQUBE_PROJECTS")
@@ -40,7 +40,7 @@ mod tests {
         // This test would require a mock server or real SonarQube instance
         // For now, we'll just test that the CLI accepts environment variables
         let output = Command::new("cargo")
-            .args(&["run", "--"])
+            .args(["run", "--"])
             .env("SONARQUBE_URL", "https://example.com")
             .env("SONARQUBE_TOKEN", "fake_token")
             .env("SONARQUBE_PROJECTS", "test")
@@ -63,11 +63,18 @@ mod tests {
         // This would normally require a real SonarQube instance
         // For demonstration purposes, we'll just verify the CLI accepts the --output flag
         let output = Command::new("cargo")
-            .args(&["run", "--", 
-                "--url", "https://example.com",
-                "--token", "fake_token",
-                "--projects", "test",
-                "--output", output_path])
+            .args([
+                "run",
+                "--",
+                "--url",
+                "https://example.com",
+                "--token",
+                "fake_token",
+                "--projects",
+                "test",
+                "--output",
+                output_path,
+            ])
             .output()
             .expect("Failed to execute command");
 
@@ -79,7 +86,7 @@ mod tests {
     fn test_language_selection() {
         // Test English
         let output = Command::new("cargo")
-            .args(&["run", "--", "--help"])
+            .args(["run", "--", "--help"])
             .env("SONARQUBE_REPORT_LANGUAGE", "en")
             .output()
             .expect("Failed to execute command");
@@ -89,7 +96,7 @@ mod tests {
 
         // Test Russian
         let output = Command::new("cargo")
-            .args(&["run", "--", "--help"])
+            .args(["run", "--", "--help"])
             .env("SONARQUBE_REPORT_LANGUAGE", "ru")
             .output()
             .expect("Failed to execute command");
@@ -101,11 +108,18 @@ mod tests {
     #[test]
     fn test_max_issues_parameter() {
         let output = Command::new("cargo")
-            .args(&["run", "--", 
-                "--url", "https://example.com",
-                "--token", "fake_token",
-                "--projects", "test",
-                "--max-issues", "20"])
+            .args([
+                "run",
+                "--",
+                "--url",
+                "https://example.com",
+                "--token",
+                "fake_token",
+                "--projects",
+                "test",
+                "--max-issues",
+                "20",
+            ])
             .output()
             .expect("Failed to execute command");
 
@@ -117,10 +131,16 @@ mod tests {
     #[test]
     fn test_multiple_projects() {
         let output = Command::new("cargo")
-            .args(&["run", "--",
-                "--url", "https://example.com",
-                "--token", "fake_token",
-                "--projects", "project1,project2,project3"])
+            .args([
+                "run",
+                "--",
+                "--url",
+                "https://example.com",
+                "--token",
+                "fake_token",
+                "--projects",
+                "project1,project2,project3",
+            ])
             .output()
             .expect("Failed to execute command");
 
@@ -140,10 +160,16 @@ mod tests {
             env::var("SONARQUBE_PROJECTS"),
         ) {
             let output = Command::new("cargo")
-                .args(&["run", "--",
-                    "--url", &url,
-                    "--token", &token,
-                    "--projects", &projects])
+                .args([
+                    "run",
+                    "--",
+                    "--url",
+                    &url,
+                    "--token",
+                    &token,
+                    "--projects",
+                    &projects,
+                ])
                 .output()
                 .expect("Failed to execute command");
 
@@ -158,15 +184,19 @@ mod tests {
         // Create a temporary .env file
         let temp_dir = tempfile::tempdir().expect("Failed to create temp dir");
         let env_path = temp_dir.path().join(".env");
-        
-        fs::write(&env_path, r#"
+
+        fs::write(
+            &env_path,
+            r#"
 SONARQUBE_URL=https://test.example.com
 SONARQUBE_TOKEN=test_token_from_env
 SONARQUBE_PROJECTS=env_project
-"#).expect("Failed to write .env file");
+"#,
+        )
+        .expect("Failed to write .env file");
 
         let output = Command::new("cargo")
-            .args(&["run", "--"])
+            .args(["run", "--"])
             .current_dir(temp_dir.path())
             .output()
             .expect("Failed to execute command");

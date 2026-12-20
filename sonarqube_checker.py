@@ -11,7 +11,6 @@ import os
 import re
 import sys
 from datetime import datetime
-from typing import Dict, List, Optional
 
 import requests
 from dotenv import load_dotenv
@@ -36,7 +35,7 @@ class SonarQubeClient:
         self.session = requests.Session()
         self.session.auth = self.auth
 
-    def get_last_analysis_date(self, project_key: str) -> Optional[str]:
+    def get_last_analysis_date(self, project_key: str) -> str | None:
         """
         Fetch the last analysis date for a project.
 
@@ -60,14 +59,15 @@ class SonarQubeClient:
             analyses = data.get('analyses', [])
             if analyses:
                 # Return the date of the most recent analysis
-                return analyses[0].get('date')
+                date = analyses[0].get('date')
+                return date if isinstance(date, str) else None
             return None
 
         except requests.exceptions.RequestException as e:
             print(f"Error fetching analysis date for {project_key}: {e}", file=sys.stderr)
             return None
 
-    def get_projects(self, pattern: Optional[str] = None) -> List[str]:
+    def get_projects(self, pattern: str | None = None) -> list[str]:
         """
         Fetch list of projects from SonarQube, optionally filtered by RegExp pattern.
 
@@ -115,7 +115,7 @@ class SonarQubeClient:
             print(f"Error fetching projects: {e}", file=sys.stderr)
             return []
 
-    def get_latest_issues(self, project_key: str, max_issues: int = 10) -> List[Dict]:
+    def get_latest_issues(self, project_key: str, max_issues: int = 10) -> list[dict]:
         """
         Fetch the latest open issues for a project.
 
@@ -168,7 +168,7 @@ class MarkdownReportGenerator:
         """
         self.language = language if language in ['en', 'ru'] else 'en'
 
-    def format_analysis_date(self, date_str: Optional[str]) -> str:
+    def format_analysis_date(self, date_str: str | None) -> str:
         """
         Format the analysis date for display.
 
@@ -188,7 +188,7 @@ class MarkdownReportGenerator:
         except (ValueError, AttributeError):
             return date_str
 
-    def generate_issues_table(self, issues: List[Dict]) -> str:
+    def generate_issues_table(self, issues: list[dict]) -> str:
         """
         Generate a Markdown table for issues.
 
@@ -221,7 +221,7 @@ class MarkdownReportGenerator:
 
         return table
 
-    def generate_report(self, projects_data: List[Dict]) -> str:
+    def generate_report(self, projects_data: list[dict]) -> str:
         """
         Generate a complete Markdown report.
 
@@ -409,7 +409,7 @@ Examples:
             with open(args.output, 'w', encoding='utf-8') as f:
                 f.write(report)
             print(f"Report saved to: {args.output}", file=sys.stderr)
-        except IOError as e:
+        except OSError as e:
             print(f"Error writing to file: {e}", file=sys.stderr)
             sys.exit(1)
     else:

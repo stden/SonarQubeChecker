@@ -22,12 +22,10 @@ impl MarkdownReportGenerator {
     pub fn format_analysis_date(&self, date_str: Option<&str>) -> String {
         match date_str {
             None => TranslationKey::NoAnalysis.translate(&self.language),
-            Some(date) => {
-                match DateTime::parse_from_rfc3339(date) {
-                    Ok(dt) => dt.format("%Y-%m-%d %H:%M:%S UTC").to_string(),
-                    Err(_) => date.to_string(),
-                }
-            }
+            Some(date) => match DateTime::parse_from_rfc3339(date) {
+                Ok(dt) => dt.format("%Y-%m-%d %H:%M:%S UTC").to_string(),
+                Err(_) => date.to_string(),
+            },
         }
     }
 
@@ -41,14 +39,19 @@ impl MarkdownReportGenerator {
         let component_col = TranslationKey::Component.translate(&self.language);
         let line_col = TranslationKey::Line.translate(&self.language);
 
-        let mut table = format!("| {} | {} | {} | {} |\n", severity_col, message_col, component_col, line_col);
+        let mut table = format!(
+            "| {} | {} | {} | {} |\n",
+            severity_col, message_col, component_col, line_col
+        );
         table.push_str("|----------|---------|-----------|------|\n");
 
         for issue in issues {
             let message = issue.message.replace('|', "\\|");
             let component = issue.component.replace('|', "\\|");
-            table.push_str(&format!("| {} | {} | {} | {} |\n", 
-                issue.severity, message, component, issue.line));
+            table.push_str(&format!(
+                "| {} | {} | {} | {} |\n",
+                issue.severity, message, component, issue.line
+            ));
         }
 
         table
@@ -63,14 +66,24 @@ impl MarkdownReportGenerator {
 
         let mut report = format!("# {}\n\n", report_title);
         let now: DateTime<Utc> = Utc::now();
-        report.push_str(&format!("{}: {}\n\n", generated_label, now.format("%Y-%m-%d %H:%M:%S")));
+        report.push_str(&format!(
+            "{}: {}\n\n",
+            generated_label,
+            now.format("%Y-%m-%d %H:%M:%S")
+        ));
         report.push_str("---\n\n");
 
         for project in projects_data {
-            report.push_str(&format!("## {}: {}\n\n", project_label, project.project_key));
+            report.push_str(&format!(
+                "## {}: {}\n\n",
+                project_label, project.project_key
+            ));
 
             let formatted_date = self.format_analysis_date(project.last_analysis.as_deref());
-            report.push_str(&format!("**{}:** {}\n\n", last_analysis_label, formatted_date));
+            report.push_str(&format!(
+                "**{}:** {}\n\n",
+                last_analysis_label, formatted_date
+            ));
 
             report.push_str(&format!("**{}:**\n\n", latest_issues_label));
             report.push_str(&self.generate_issues_table(&project.issues));
