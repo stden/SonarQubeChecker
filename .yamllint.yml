@@ -1,0 +1,17 @@
+extends: default
+
+ignore: |
+  .venv/
+  build/
+  dist/
+  node_modules/
+  target/
+  __pycache__/
+  .ruff_cache/
+  .mypy_cache/
+
+rules:
+  line-length: disable
+  document-start: disable
+  truthy:
+    check-keys: false
